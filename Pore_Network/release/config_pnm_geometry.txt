@@ -1,0 +1,18 @@
+# Geometry and topology ONLY. Windows x64.
+# TXT input: 0 pore, 1 solid, F order (x-fastest)
+input_folder=input
+output_folder=output
+format=binary_txt
+input_order=F
+nx=200
+ny=200
+nz=200
+voxel_um=25
+pore_value=0
+# watershed / maximal_sphere / both
+extraction_method=both
+min_seed_spacing=4
+min_pore_radius_vox=1.0
+run_drainage=false
+run_relative_permeability=false
+run_transport=false
