@@ -1,0 +1,39 @@
+name: Publish verified FVM EXE
+
+on:
+  push:
+    branches: [add-melting-fvm-exe]
+    paths: ['.github/workflows/publish-fvm-once.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ARTIFACT_URL: "https://sdmntprwestus3.oaiusercontent.com/files/00000000-1208-81fd-aeab-aafd9ae402c2/raw?se=2026-11-30T03%3A54%3A01Z&sp=r&sv=2026-06-06&sr=b&scid=04ac64d4-0423-5f50-b460-027967e57453&skoid=b9a47e8b-72a2-4ed3-8028-a2a98c1a6142&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-11-30T00%3A39%3A03Z&ske=2026-12-01T00%3A39%3A03Z&sks=b&skv=2026-06-06&sig=0sklaGoGGMgf1cAeOqWd2BHqbAwHiADYyhxhFnhtoLM%3D"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified Windows build bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error "$ARTIFACT_URL" -o fvm-release.zip
+          unzip -o fvm-release.zip -d bundle
+          find bundle -maxdepth 2 -type f -printf '%p %s bytes\n'
+          test -s bundle/LBM_Melting_MRT_FVM.exe
+          test -s bundle/config_fvm.ini
+          test -s bundle/run_fvm.bat
+      - name: Publish executable and user config only in Soil_LBM Releases
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create melting-fvm-v1 \
+            bundle/LBM_Melting_MRT_FVM.exe \
+            bundle/config_fvm.ini \
+            bundle/run_fvm.bat \
+            --target add-melting-fvm-exe \
+            --title "Melting MRT–FVM (72-hour trial)" \
+            --notes "Windows x64 executable of D3Q19 MRT + conservative enthalpy FVM + TVD. The uploaded controller defaults to Euler; SSP-RK3 can be selected in config_fvm.ini. Trial expires 72 hours after first launch. Source files are not published. Small 8-cubed CPU smoke test passed; full-scale 200-cubed GPU simulation not independently validated."
