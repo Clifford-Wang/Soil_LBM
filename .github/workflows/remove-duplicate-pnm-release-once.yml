@@ -1,0 +1,26 @@
+name: Remove incorrectly published PNM duplicate Release
+on:
+  push:
+    branches: [cleanup-pnm-duplicate-release]
+    paths: ['.github/workflows/remove-duplicate-pnm-release-once.yml']
+permissions:
+  contents: write
+jobs:
+  remove-duplicate:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove only incorrect PNM release and tag from Soil_LBM
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view pnm-geometry-v1 -R Clifford-Wang/Soil_LBM >/dev/null 2>&1; then
+            gh release delete pnm-geometry-v1 -R Clifford-Wang/Soil_LBM --cleanup-tag --yes
+          fi
+          if gh release view pnm-geometry-v1 -R Clifford-Wang/Soil_LBM >/dev/null 2>&1; then
+            echo "Duplicate release still present."
+            exit 1
+          fi
+          echo "PNM duplicate release absent from Soil_LBM."
